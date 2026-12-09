@@ -228,11 +228,21 @@ object WidgetArt {
             lp.color = if (i == 0) ctx.tint else 0xCCFFFFFF.toInt()
             c.drawText(letters[i], lx, ly, lp)
         }
+        val north = android.graphics.Path()
+        north.moveTo(cx, cy - r * 0.62f)
+        north.lineTo(cx + r * 0.09f, cy)
+        north.lineTo(cx - r * 0.09f, cy)
+        north.close()
         val needle = Paint(Paint.ANTI_ALIAS_FLAG)
         needle.color = ctx.tint
-        c.drawCircle(cx, cy - r * 0.10f, r * 0.10f, needle)
-        needle.color = 0x66FFFFFF
-        c.drawCircle(cx, cy + r * 0.10f, r * 0.10f, needle)
+        c.drawPath(north, needle)
+        val south = android.graphics.Path()
+        south.moveTo(cx, cy + r * 0.62f)
+        south.lineTo(cx + r * 0.09f, cy)
+        south.lineTo(cx - r * 0.09f, cy)
+        south.close()
+        needle.color = 0x55FFFFFF
+        c.drawPath(south, needle)
         val hub = Paint(Paint.ANTI_ALIAS_FLAG)
         hub.color = 0xFF141922.toInt()
         c.drawCircle(cx, cy, r * 0.12f, hub)
@@ -244,7 +254,7 @@ object WidgetArt {
     }
 
     private fun music(c: Canvas, w: Float, h: Float, ctx: WidgetCtx, pad: Float) {
-        val art = min(h * 0.62f, w * 0.30f)
+        val art = min(h * 0.58f, w * 0.26f)
         val artRect = RectF(pad, h / 2f - art / 2f, pad + art, h / 2f + art / 2f)
         val grad = Paint(Paint.ANTI_ALIAS_FLAG)
         grad.color = 0x33FFFFFF
@@ -252,15 +262,16 @@ object WidgetArt {
         val note = p(art * 0.5f, ctx.tint, true, "sans-serif", Paint.Align.CENTER)
         c.drawText("♪", artRect.centerX(), artRect.centerY() + note.textSize * 0.36f, note)
 
+        val btnR = h * 0.13f
         val titleX = artRect.right + pad * 0.9f
+        val textWidth = (w - pad - btnR * 4.6f) - titleX
         val title = p(h * 0.17f, WHITE, true)
         val sub = p(h * 0.12f, MUTED, false)
-        val controlsLeft = w - pad - h * 0.62f
-        fit(title, "لا شيء قيد التشغيل", controlsLeft - titleX - pad * 0.5f)
+        fit(title, "لا شيء قيد التشغيل", textWidth)
+        fit(sub, "افتح مشغل الموسيقى", textWidth)
         c.drawText("لا شيء قيد التشغيل", titleX, h * 0.44f, title)
-        c.drawText("افتح مشغل الموسيقى", titleX, h * 0.62f, sub)
+        c.drawText("افتح مشغل الموسيقى", titleX, h * 0.64f, sub)
 
-        val btnR = h * 0.13f
         val cy = h / 2f
         var bx = w - pad - btnR
         val btn = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -295,18 +306,19 @@ object WidgetArt {
         val body = p(h * 0.115f, WHITE, false)
         val text = ctx.note.ifBlank { "اكتب ملاحظتك من شاشة الإعدادات" }
         val maxW = w - pad * 2f
-        val line = Paint(Paint.ANTI_ALIAS_FLAG)
-        line.color = 0x14FFFFFF
-        line.strokeWidth = max(1f, h * 0.006f)
-        var ly = h * 0.34f + body.textSize * 0.55f
-        while (ly < h - pad) {
-            c.drawLine(pad, ly, w - pad, ly, line)
-            ly += body.textSize * 1.5f
-        }
+        val lines = wrap(text, body, maxW, 4)
         var y = h * 0.34f
-        for (lineText in wrap(text, body, maxW, 4)) {
+        for (lineText in lines) {
             c.drawText(lineText, pad, y, body)
             y += body.textSize * 1.5f
+        }
+        val rule = Paint(Paint.ANTI_ALIAS_FLAG)
+        rule.color = 0x14FFFFFF
+        rule.strokeWidth = max(1f, h * 0.006f)
+        var ly = y + body.textSize * 0.35f
+        while (ly < h - pad) {
+            c.drawLine(pad, ly, w - pad, ly, rule)
+            ly += body.textSize * 1.5f
         }
     }
 

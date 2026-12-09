@@ -19,7 +19,7 @@ object BigClock {
     const val POS_BOTTOM = 2
     const val POS_COLUMN = 3
 
-    private val DAYS = arrayOf("الأحد", "الاتنين", "الثلاثاء", "الأربع", "الخميس", "الجمعة", "السبت")
+    private val DAYS = arrayOf("الأحد", "الاتنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
     private val MONTHS = arrayOf("يناير", "فبراير", "مارس", "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
 
     fun two(v: Int): String = if (v < 10) "0$v" else v.toString()

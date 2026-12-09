@@ -35,7 +35,7 @@ object Prefs {
 
     fun style(context: Context): ClockStyle = ClockStyles.byId(styleId(context))
 
-    fun tint(context: Context): Int = sp(context).getInt("tint", ClockStyles.tints[0])
+    fun tint(context: Context): Int = sp(context).getInt("tint", 0xFFE8B15C.toInt())
 
     fun setTint(context: Context, value: Int) {
         sp(context).edit().putInt("tint", value).apply()
