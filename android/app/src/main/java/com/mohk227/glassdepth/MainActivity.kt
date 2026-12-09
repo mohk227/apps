@@ -63,6 +63,7 @@ class MainActivity : Activity() {
         root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         content.addView(wallpaperScreen())
         content.addView(widgetsScreen())
+        content.addView(iconsScreen())
         content.addView(settingsScreen())
 
         setContentView(root)
@@ -98,7 +99,7 @@ class MainActivity : Activity() {
         bar.orientation = LinearLayout.HORIZONTAL
         bar.setPadding(0, dp(14), 0, dp(4))
         tabs = ArrayList()
-        listOf("الخلفية", "الودجتس", "الإعدادات").forEachIndexed { index, label ->
+        listOf("الخلفية", "الودجتس", "الأيقونات", "الإعدادات").forEachIndexed { index, label ->
             val tv = TextView(this)
             tv.text = label
             tv.gravity = Gravity.CENTER
@@ -120,6 +121,12 @@ class MainActivity : Activity() {
         }
         tabs.forEachIndexed { i, tv -> styleChip(tv, i == index) }
         if (index == 1) refreshGallery()
+    }
+
+    private fun iconsScreen(): View {
+        val box = column()
+        box.addView(IconStudio(this).build())
+        return scroll(box)
     }
 
     private fun refreshGallery() {
