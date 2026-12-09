@@ -36,4 +36,31 @@
     <string name="wp_desc">صورة مقصوصة قدام ساعة حية، بعمق ومؤثرات.</string>
     <string name="widget_desc">ساعة زجاجية بالتاريخ والبطارية</string>
     <string name="wp_placeholder">افتح التطبيق واختار صورة الأول</string>
+
+    <string name="section_style">ستايل الساعة</string>
+    <string name="section_color">اللون</string>
+    <string name="section_font">الخط</string>
+    <string name="section_size">الحجم</string>
+    <string name="section_effect">المؤثر</string>
+    <string name="section_widget_color">لون الودجت</string>
+    <string name="tab_bg">الخلفية</string>
+    <string name="tab_widget">الودجت</string>
+    <string name="tab_settings">الإعدادات</string>
+    <string name="opt_clock">الساعة على الخلفية</string>
+    <string name="opt_date">التاريخ تحت الساعة</string>
+    <string name="opt_seconds">الثواني</string>
+    <string name="opt_parallax">حركة العمق مع ميل الموبايل</string>
+    <string name="about_text">جلاس ديبث — قص الصورة على الجهاز بـML Kit، وخلفية حية بترسم بنفس كود المعاينة اللي فوق، وودجت زجاجي. الإصدار ٢.</string>
+    <string name="reset_btn">رجّع الإعدادات الافتراضية</string>
+    <string name="reset_done">رجعت الافتراضي.</string>
+    <string name="w_digital">ساعة رقمية</string>
+    <string name="w_analog">ساعة أنالوج</string>
+    <string name="w_battery">البطارية</string>
+    <string name="w_weather">الطقس</string>
+    <string name="w_compass">البوصلة</string>
+    <string name="w_music">الموسيقى</string>
+    <string name="w_notes">الملاحظات</string>
+    <string name="w_quick">اختصارات سريعة</string>
+    <string name="w_quote">اقتباس</string>
+    <string name="w_date">التاريخ</string>
 </resources>

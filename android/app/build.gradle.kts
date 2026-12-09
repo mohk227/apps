@@ -14,8 +14,8 @@ android {
         applicationId = "com.mohk227.glassdepth"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
     }
 
     // Signing key lives OUTSIDE the repo (never committed). Point

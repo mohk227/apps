@@ -26,6 +26,10 @@ object ClockText {
         return day + "، " + c.get(Calendar.DAY_OF_MONTH) + " " + months[c.get(Calendar.MONTH)]
     }
 
+    fun dayName(now: Calendar): String = days[now.get(Calendar.DAY_OF_WEEK) - 1]
+
+    fun monthName(now: Calendar): String = months[now.get(Calendar.MONTH)]
+
     fun battery(context: Context): Int {
         return try {
             val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))

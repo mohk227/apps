@@ -40,6 +40,9 @@ class DepthWallpaperService : WallpaperService() {
         private var bg: Bitmap? = null
         private var effect = Prefs.EFFECT_NONE
         private var showClock = true
+        private var style: ClockStyle = ClockStyles.all[0]
+        private var tint: Int = ClockStyles.tints[0]
+        private var parallax = true
         private var pageOffset = 0.5f
         private var tilt = 0f
         private var width = 0
@@ -180,6 +183,9 @@ class DepthWallpaperService : WallpaperService() {
             bg = ImageStore.loadBg(context)
             effect = Prefs.effect(context)
             showClock = Prefs.showClock(context)
+            style = Prefs.effectiveStyle(context)
+            tint = Prefs.tint(context)
+            parallax = Prefs.parallax(context)
             rebuildParticles()
         }
 
@@ -255,7 +261,7 @@ class DepthWallpaperService : WallpaperService() {
                 rebuildParticles()
             }
 
-            val shift = (pageOffset - 0.5f) * -22f + tilt * -8f
+            val shift = if (parallax) (pageOffset - 0.5f) * -22f + tilt * -8f else (pageOffset - 0.5f) * -22f
             val background = bg
             if (background != null) {
                 drawCover(canvas, background, shift, 1.12f)
@@ -312,35 +318,18 @@ class DepthWallpaperService : WallpaperService() {
         }
 
         private fun drawClock(canvas: Canvas) {
-            val panelWidth = width * 0.62f
-            val panelHeight = height * 0.20f
-            val left = (width - panelWidth) / 2f
-            val top = height * 0.16f
-            val rect = RectF(left, top, left + panelWidth, top + panelHeight)
-            val radius = panelHeight * 0.32f
-
-            glassPaint.shader = LinearGradient(
-                left, top, left, top + panelHeight,
-                0x40FFFFFF, 0x14FFFFFF, Shader.TileMode.CLAMP
+            BigClock.draw(
+                canvas,
+                width.toFloat(),
+                height.toFloat(),
+                java.util.Calendar.getInstance(),
+                tint,
+                Prefs.font(this@DepthWallpaperService),
+                Prefs.numberStyle(this@DepthWallpaperService),
+                Prefs.clockPos(this@DepthWallpaperService),
+                Prefs.size(this@DepthWallpaperService),
+                Prefs.showDate(this@DepthWallpaperService)
             )
-            canvas.drawRoundRect(rect, radius, radius, glassPaint)
-            glassPaint.shader = null
-
-            strokePaint.style = Paint.Style.STROKE
-            strokePaint.strokeWidth = 2f
-            strokePaint.color = 0x4DFFFFFF
-            canvas.drawRoundRect(rect, radius, radius, strokePaint)
-            strokePaint.style = Paint.Style.FILL
-
-            textPaint.textAlign = Paint.Align.CENTER
-            textPaint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-            textPaint.color = 0xFFF6FAFF.toInt()
-            textPaint.textSize = panelHeight * 0.50f
-            canvas.drawText(ClockText.time(), width / 2f, top + panelHeight * 0.58f, textPaint)
-
-            textPaint.textSize = panelHeight * 0.17f
-            textPaint.color = 0xCCDDE7F5.toInt()
-            canvas.drawText(ClockText.date(), width / 2f, top + panelHeight * 0.86f, textPaint)
         }
 
         private fun drawParticles(canvas: Canvas) {

@@ -17,6 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTION+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,7 +38,7 @@ jobs:
         run: |
           cd android
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          /opt/gradle-8.7/bin/gradle --no-daemon assembleDebug
+          /opt/gradle-8.7/bin/gradle --no-daemon assembleDebug 2>&1 | tee ../qa/build.log
 
       - name: Run on emulator and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
@@ -41,7 +48,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash qa/shots.sh
+          script: mkdir -p qa/logs && bash qa/shots.sh 2>&1 | tee qa/logs/shots.log
 
       - name: Publish screenshots to qa-shots branch
         if: always()
@@ -49,6 +56,6 @@ jobs:
           git config user.name "Instinct QA"
           git config user.email "qa@users.noreply.github.com"
           git checkout -B qa-shots
-          git add -f qa/shots qa/logs || true
+          git add -f qa/shots qa/logs qa/build.log || true
           git commit -m "QA screenshots run $GITHUB_RUN_NUMBER" || echo "nothing to commit"
           git push -f origin qa-shots || echo "push failed"

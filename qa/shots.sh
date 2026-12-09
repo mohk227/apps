@@ -5,47 +5,59 @@ PKG=com.mohk227.glassdepth
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 mkdir -p qa/shots qa/logs
 
+shot() {
+  adb exec-out screencap -p > "qa/shots/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "qa/logs/$1.xml" >/dev/null 2>&1
+  echo "shot $1"
+}
+
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
 adb install -r "$APK" || adb install "$APK"
 adb shell pm list packages | grep glassdepth
+adb shell wm size
 
 adb shell am start -W -n $PKG/.MainActivity
-sleep 6
-adb exec-out screencap -p > qa/shots/01-main.png
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-adb pull /sdcard/ui.xml qa/logs/ui-main.xml >/dev/null 2>&1
+sleep 8
+shot 01-wallpaper
 
-adb push qa/sample.jpg /sdcard/Pictures/sample.jpg
-adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/sample.jpg || true
+python3 qa/tap_text.py "الودجتس" || true
 sleep 3
+shot 02-widgets
 
-python3 qa/tap_text.py "اختار صورة"
-sleep 6
-adb exec-out screencap -p > qa/shots/02-picker.png
-adb shell uiautomator dump /sdcard/ui2.xml >/dev/null 2>&1
-adb pull /sdcard/ui2.xml qa/logs/ui-picker.xml >/dev/null 2>&1
+adb shell input swipe 540 1500 540 600 300
+sleep 2
+shot 03-widgets-scrolled
 
-python3 qa/tap_text.py "sample" || python3 qa/tap_text.py "jpg" || true
-sleep 4
-adb exec-out screencap -p > qa/shots/03-picked.png
+python3 qa/tap_text.py "الإعدادات" || true
+sleep 3
+shot 04-settings
 
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  sleep 10
-  adb exec-out screencap -p > qa/shots/04-after-cut.png
-done
-adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1
-adb pull /sdcard/ui3.xml qa/logs/ui-after-cut.xml >/dev/null 2>&1
+python3 qa/tap_text.py "الخلفية" || true
+sleep 2
+python3 qa/tap_text.py "مفرّغ" || true
+sleep 2
+shot 05-outline
+
+python3 qa/tap_text.py "عمود" || true
+sleep 2
+shot 06-column
+
+python3 qa/tap_text.py "فوق" || true
+python3 qa/tap_text.py "مقسّم" || true
+sleep 2
+shot 07-split-top
 
 adb shell am start -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT $PKG/$PKG.DepthWallpaperService
-sleep 10
-adb exec-out screencap -p > qa/shots/05-wallpaper-preview.png
-adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1
-adb pull /sdcard/ui4.xml qa/logs/ui-wallpaper.xml >/dev/null 2>&1
-
-adb shell input keyevent KEYCODE_HOME
 sleep 8
-adb exec-out screencap -p > qa/shots/06-home.png
+shot 08-wallpaper-preview
+
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input keyevent KEYCODE_HOME
+sleep 6
+shot 09-home
 
 adb logcat -d > qa/logs/logcat.txt
 echo done
