@@ -44,39 +44,40 @@ jobs:
         id: emu
         continue-on-error: true
         run: |
-          set -x
           mkdir -p qa/logs
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "SDK=$SDK" > qa/logs/emu-env.txt
-          ls "$SDK" >> qa/logs/emu-env.txt 2>&1
-          ls "$SDK/system-images" >> qa/logs/emu-env.txt 2>&1 || true
-          ls /dev/kvm >> qa/logs/emu-env.txt 2>&1 || true
-          SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          AVDM="$SDK/cmdline-tools/latest/bin/avdmanager"
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          {
+            echo "SDK=$SDK"
+            echo "PATH=$PATH"
+            adb version
+            ls "$SDK/system-images/android-33" || true
+          } > qa/logs/emu-env.txt 2>&1
+
           IMG="system-images;android-33;aosp_atd;x86_64"
           if ! ls "$SDK/system-images/android-33/aosp_atd/x86_64" >/dev/null 2>&1; then
-            yes | "$SDKM" --install "$IMG" >> qa/logs/sdkmanager.log 2>&1 || true
-          fi
-          if ! ls "$SDK/system-images/android-33/aosp_atd/x86_64" >/dev/null 2>&1; then
             IMG="system-images;android-33;google_apis;x86_64"
-            yes | "$SDKM" --install "$IMG" >> qa/logs/sdkmanager.log 2>&1 || true
+            yes | sdkmanager --install "$IMG" >> qa/logs/sdkmanager.log 2>&1 || true
           fi
           echo "using $IMG" >> qa/logs/emu-env.txt
-          echo no | "$AVDM" create avd -n qa -k "$IMG" -d pixel_5 --force >> qa/logs/avd.log 2>&1 || true
-          nohup "$SDK/emulator/emulator" -avd qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > qa/logs/emulator.log 2>&1 &
-          adb start-server || true
-          for i in $(seq 1 60); do
-            adb devices | tail -n +2 >> qa/logs/boot.txt
-            adb wait-for-device shell true >/dev/null 2>&1 && break
-            sleep 5
-          done
+          echo no | avdmanager create avd -n qa -k "$IMG" --force >> qa/logs/avd.log 2>&1 || true
+          emulator -list-avds >> qa/logs/avd.log 2>&1 || true
+          ls -la "$ANDROID_AVD_HOME" >> qa/logs/avd.log 2>&1 || true
+
+          nohup emulator -avd qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > qa/logs/emulator.log 2>&1 &
+          adb start-server >> qa/logs/boot.txt 2>&1 || true
+          timeout 240 adb wait-for-device >> qa/logs/boot.txt 2>&1 || true
           for i in $(seq 1 90); do
             b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             echo "try=$i boot=$b" >> qa/logs/boot.txt
             if [ "$b" = "1" ]; then break; fi
             sleep 5
           done
-          adb devices
+          adb devices >> qa/logs/boot.txt 2>&1 || true
           bash qa/shots.sh 2>&1 | tee qa/logs/shots.log
 
       - name: Publish screenshots to qa-shots branch

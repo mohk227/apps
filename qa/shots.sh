@@ -14,7 +14,7 @@ shot() {
 
 adb start-server || true
 adb devices
-adb wait-for-device
+timeout 240 adb wait-for-device || true
 adb shell settings put global window_animation_scale 0 || true
 adb install -r "$APK" || adb install "$APK"
 adb shell pm list packages | grep glassdepth
