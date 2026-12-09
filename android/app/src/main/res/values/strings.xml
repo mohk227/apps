@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">جلاس ديبث</string>
+    <string name="app_tag">قص صورة، خلفية بعمق، وساعة حية، وودجتس زجاجية — كل ده في تطبيق واحد.</string>
+
+    <string name="cut_title">١. قص الصورة</string>
+    <string name="cut_body">اختار صورة فيها شخص أو حيوان، والتطبيق يفصل الشكل عن الخلفية على الجهاز نفسه.</string>
+    <string name="pick_btn">اختار صورة من المعرض</string>
+    <string name="pick_hint">اختار صورة</string>
+    <string name="cutting">بجيب الشكل من الصورة…</string>
+    <string name="cut_done">تم القص. الشكل جاهز للخلفية.</string>
+    <string name="model_pending">موديل القص لسه بيتنزّل أول مرة من خدمات جوجل بلاي. استنى شوية وجرّب تاني.</string>
+    <string name="err_read">مش عارف أقرا الصورة دي. جرّب صورة تانية.</string>
+    <string name="err_save">مش عارف أحفظ الصورة. جرّب تاني.</string>
+    <string name="err_cut">القص ما نجحش.</string>
+    <string name="no_image_yet">لسه مفيش صورة مقصوصة.</string>
+
+    <string name="wall_title">٢. الخلفية الحية</string>
+    <string name="wall_body">الشكل المقصوص قدام، والساعة وراه، والخلفية بتتحرك مع لفّة الشاشة والموبايل — عمق حقيقي مش صورة ثابتة.</string>
+    <string name="effect_label">المؤثر:</string>
+    <string name="effect_none">بدون</string>
+    <string name="effect_rain">مطر</string>
+    <string name="effect_snow">تلج</string>
+    <string name="effect_stars">نجوم</string>
+    <string name="clock_label">الساعة والتاريخ على الخلفية</string>
+    <string name="wall_btn">عيّن الخلفية الحية</string>
+    <string name="need_image">اقصّ صورة الأول، وبعدها عيّن الخلفية.</string>
+    <string name="err_wall">مش عارف أفتح اختيار الخلفية على الجهاز ده.</string>
+
+    <string name="widget_title">٣. الودجتس الزجاجية</string>
+    <string name="widget_body">ودجت زجاجي شفاف على الشاشة الرئيسية: الساعة والتاريخ ونسبة البطارية، وبيتحدّث لوحده كل دقيقة.</string>
+    <string name="widget_steps">إزاي تضيفه: اضغط مطوّل على مكان فاضي في الشاشة الرئيسية ← الودجتس ← اختار «جلاس ديبث» ← اسحب الودجت على الشاشة.</string>
+    <string name="widget_battery">البطارية %1$d%%</string>
+
+    <string name="wp_label">جلاس ديبث — خلفية بعمق</string>
+    <string name="wp_desc">صورة مقصوصة قدام ساعة حية، بعمق ومؤثرات.</string>
+    <string name="widget_desc">ساعة زجاجية بالتاريخ والبطارية</string>
+    <string name="wp_placeholder">افتح التطبيق واختار صورة الأول</string>
+</resources>

@@ -1,0 +1,20 @@
+# GlassDepth (جلاس ديبث)
+
+تطبيق أندرويد واحد بيجمع فكرتين: قص الصورة (زي Depth Studio) + الودجتس الزجاجية (زي Glass Widgets).
+
+- **قص الصورة**: Google ML Kit Subject Segmentation — الموديل بيتنزّل من خدمات جوجل بلاي أول مرة.
+- **الخلفية الحية**: WallpaperService بيرسم الخلفية، والساعة، والشكل المقصوص قدامها، مع مؤثرات (مطر/تلج/نجوم) وحركة عمق مع لفّة الشاشة والميل.
+- **الودجت**: AppWidgetProvider بساعة وتاريخ وبطارية على خلفية زجاجية، بيتحدّث كل دقيقة.
+
+## Build
+
+```
+cd android
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+gradle assembleRelease
+```
+
+الـAPK بيطلع في `android/app/build/outputs/apk/release/app-release.apk`.
+
+- JDK 17، AGP 8.5.2، Gradle 8.7، compileSdk 34، minSdk 24.
+- الـkeystore في `android/keystore/glassdepth.jks` (alias/pass: glassdepth) — نفس المفتاح لازم يتستخدم في أي تحديث، وإلا لازم تتشال النسخة القديمة الأول.

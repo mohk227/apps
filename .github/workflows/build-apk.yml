@@ -1,0 +1,59 @@
+name: Build GlassDepth APK
+
+on:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Get Gradle
+        run: |
+          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle.zip -d /opt
+
+      - name: Build release APK
+        run: |
+          set +e
+          cd android
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          /opt/gradle-8.7/bin/gradle --no-daemon assembleRelease > /tmp/build.log 2>&1
+          code=$?
+          tail -c 200000 /tmp/build.log > build-log.txt
+          exit $code
+
+      - name: Publish APK
+        if: success()
+        run: |
+          set -e
+          mkdir -p files/glassdepth
+          cp android/app/build/outputs/apk/release/app-release.apk files/glassdepth/GlassDepth-v1.apk
+          rm -f android/build-log.txt
+          git config user.name "Instinct Build"
+          git config user.email "build@users.noreply.github.com"
+          git add files/glassdepth
+          git commit -m "GlassDepth: rebuild APK from source" || echo "no change"
+          git push
+
+      - name: Keep the build log on failure
+        if: failure()
+        run: |
+          git config user.name "Instinct Build"
+          git config user.email "build@users.noreply.github.com"
+          git add -f android/build-log.txt || true
+          git commit -m "GlassDepth: build log" || true
+          git push || true
