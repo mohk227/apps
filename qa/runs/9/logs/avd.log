@@ -1,0 +1,7 @@
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+Do you wish to create a custom hardware profile? [no] qa
+total 16
+drwxr-xr-x 3 runner runner 4096 Dec  9 16:09 .
+drwxr-xr-x 3 runner runner 4096 Dec  9 16:08 ..
+drwxr-xr-x 2 runner runner 4096 Dec  9 16:09 qa.avd
+-rw-r--r-- 1 runner runner   79 Dec  9 16:09 qa.ini

@@ -1,0 +1,34 @@
+job status: cancelled
+emulator step outcome: cancelled
+--- adb devices
+/home/runner/work/_temp/7567e7c5-93d9-40d4-a55d-3f563dd62b61.sh: line 6: adb: command not found
+--- boot_completed
+/home/runner/work/_temp/7567e7c5-93d9-40d4-a55d-3f563dd62b61.sh: line 8: adb: command not found
+--- files
+qa/logs:
+total 52
+drwxr-xr-x 2 runner runner  4096 Dec  9 16:32 .
+drwxr-xr-x 4 runner runner  4096 Dec  9 16:21 ..
+-rw-r--r-- 1 runner runner   460 Dec  9 16:09 avd.log
+-rw-r--r-- 1 runner runner  1264 Dec  9 16:21 boot.txt
+-rw-r--r-- 1 runner runner   802 Dec  9 16:09 emu-env.txt
+-rw-r--r-- 1 runner runner  2326 Dec  9 16:09 emulator.log
+-rw-r--r-- 1 runner runner    43 Dec  9 16:07 heartbeat.txt
+-rw-r--r-- 1 runner runner     0 Dec  9 16:26 logcat.txt
+-rw-r--r-- 1 runner runner 15635 Dec  9 16:09 sdkmanager.log
+-rw-r--r-- 1 runner runner  3817 Dec  9 16:26 shots.log
+-rw-r--r-- 1 runner runner   292 Dec  9 16:32 status.txt
+
+qa/shots:
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec  9 16:26 .
+drwxr-xr-x 4 runner runner 4096 Dec  9 16:21 ..
+-rw-r--r-- 1 runner runner    0 Dec  9 16:25 01-wallpaper.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:25 02-widgets.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:25 03-widgets-scrolled.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:25 04-settings.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:25 05-outline.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:25 06-column.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:25 07-split-top.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:26 08-wallpaper-preview.png
+-rw-r--r-- 1 runner runner    0 Dec  9 16:26 09-home.png

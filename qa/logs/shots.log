@@ -1,0 +1,128 @@
++ PKG=com.mohk227.glassdepth
++ APK=android/app/build/outputs/apk/debug/app-debug.apk
++ mkdir -p qa/shots qa/logs
++ adb start-server
++ adb devices
+List of devices attached
+
++ timeout 240 adb wait-for-device
++ true
++ adb shell settings put global window_animation_scale 0
+adb: no devices/emulators found
++ true
++ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb: no devices/emulators found
++ adb install android/app/build/outputs/apk/debug/app-debug.apk
+adb: no devices/emulators found
++ adb shell pm list packages
++ grep glassdepth
+adb: no devices/emulators found
++ adb shell wm size
+adb: no devices/emulators found
++ adb shell am start -W -n com.mohk227.glassdepth/.MainActivity
+adb: no devices/emulators found
++ sleep 8
++ shot 01-wallpaper
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/01-wallpaper.xml
++ echo 'shot 01-wallpaper'
+shot 01-wallpaper
++ python3 qa/tap_text.py الودجتس
+not found: الودجتس
++ true
++ sleep 3
++ shot 02-widgets
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/02-widgets.xml
++ echo 'shot 02-widgets'
+shot 02-widgets
++ adb shell input swipe 540 1500 540 600 300
+adb: no devices/emulators found
++ sleep 2
++ shot 03-widgets-scrolled
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/03-widgets-scrolled.xml
++ echo 'shot 03-widgets-scrolled'
+shot 03-widgets-scrolled
++ python3 qa/tap_text.py الإعدادات
+not found: الإعدادات
++ true
++ sleep 3
++ shot 04-settings
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/04-settings.xml
++ echo 'shot 04-settings'
+shot 04-settings
++ python3 qa/tap_text.py الخلفية
+not found: الخلفية
++ true
++ sleep 2
++ python3 qa/tap_text.py مفرّغ
+not found: مفرّغ
++ true
++ sleep 2
++ shot 05-outline
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/05-outline.xml
++ echo 'shot 05-outline'
+shot 05-outline
++ python3 qa/tap_text.py عمود
+not found: عمود
++ true
++ sleep 2
++ shot 06-column
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/06-column.xml
++ echo 'shot 06-column'
+shot 06-column
++ python3 qa/tap_text.py فوق
+not found: فوق
++ true
++ python3 qa/tap_text.py مقسّم
+not found: مقسّم
++ true
++ sleep 2
++ shot 07-split-top
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/07-split-top.xml
++ echo 'shot 07-split-top'
+shot 07-split-top
++ adb shell am start -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.mohk227.glassdepth/com.mohk227.glassdepth.DepthWallpaperService
+adb: no devices/emulators found
++ sleep 8
++ shot 08-wallpaper-preview
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/08-wallpaper-preview.xml
++ echo 'shot 08-wallpaper-preview'
+shot 08-wallpaper-preview
++ adb shell input keyevent KEYCODE_BACK
+adb: no devices/emulators found
++ sleep 2
++ adb shell input keyevent KEYCODE_HOME
+adb: no devices/emulators found
++ sleep 6
++ shot 09-home
++ adb exec-out screencap -p
+error: no devices/emulators found
++ adb shell uiautomator dump /sdcard/ui.xml
++ adb pull /sdcard/ui.xml qa/logs/09-home.xml
++ echo 'shot 09-home'
+shot 09-home
++ adb logcat -d
+- waiting for device -
