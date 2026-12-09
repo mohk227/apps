@@ -14,20 +14,15 @@ permissions:
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      - name: Heartbeat to qa-shots
+      - name: Heartbeat
         run: |
           mkdir -p qa/logs
           echo "run $GITHUB_RUN_NUMBER started $(date -u)" > qa/logs/heartbeat.txt
-          git config user.name "Instinct QA"
-          git config user.email "qa@users.noreply.github.com"
-          git checkout -B qa-shots
-          git add -A -f qa/logs/heartbeat.txt
-          git commit -m "QA run $GITHUB_RUN_NUMBER started" || echo "nothing to commit"
-          git push -f origin qa-shots || echo "push failed"
+          cat qa/logs/heartbeat.txt
 
       - name: Enable KVM
         run: |
@@ -50,71 +45,42 @@ jobs:
         run: |
           cd android
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          /opt/gradle-8.7/bin/gradle --no-daemon assembleDebug 2>&1 | tee ../qa/build.log
+          /opt/gradle-8.7/bin/gradle --no-daemon assembleDebug 2>&1 | tee ../qa/logs/build.log
 
-      - name: Boot emulator and capture screenshots
+      - name: Emulator screenshots
         id: emu
         continue-on-error: true
-        run: |
-          mkdir -p qa/logs
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          export ANDROID_HOME="$SDK"
-          export ANDROID_SDK_ROOT="$SDK"
-          export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
-          export ANDROID_AVD_HOME="$HOME/.android/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          {
-            echo "SDK=$SDK"
-            echo "PATH=$PATH"
-            adb version
-            ls "$SDK/system-images/android-33" || true
-          } > qa/logs/emu-env.txt 2>&1
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none
+          script: |
+            mkdir -p qa/shots qa/logs
+            adb devices
+            adb shell getprop sys.boot_completed || true
+            bash qa/shots.sh 2>&1 | tee qa/logs/shots.log
+            bash qa/widgets.sh 2>&1 | tee qa/logs/widgets.log
 
-          IMG="system-images;android-33;aosp_atd;x86_64"
-          if ! ls "$SDK/system-images/android-33/aosp_atd/x86_64" >/dev/null 2>&1; then
-            IMG="system-images;android-33;google_apis;x86_64"
-            yes | sdkmanager --install "$IMG" >> qa/logs/sdkmanager.log 2>&1 || true
-          fi
-          echo "using $IMG" >> qa/logs/emu-env.txt
-          echo no | avdmanager create avd -n qa -k "$IMG" --force >> qa/logs/avd.log 2>&1 || true
-          emulator -list-avds >> qa/logs/avd.log 2>&1 || true
-          ls -la "$ANDROID_AVD_HOME" >> qa/logs/avd.log 2>&1 || true
-
-          nohup emulator -avd qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > qa/logs/emulator.log 2>&1 &
-          adb start-server >> qa/logs/boot.txt 2>&1 || true
-          timeout 240 adb wait-for-device >> qa/logs/boot.txt 2>&1 || true
-          for i in $(seq 1 90); do
-            b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-            echo "try=$i boot=$b" >> qa/logs/boot.txt
-            if [ "$b" = "1" ]; then break; fi
-            sleep 5
-          done
-          adb devices >> qa/logs/boot.txt 2>&1 || true
-          bash qa/shots.sh 2>&1 | tee qa/logs/shots.log
-          bash qa/widgets.sh 2>&1 | tee qa/logs/widgets.log
-
-      - name: Publish screenshots to qa-shots branch
+      - name: Publish results to qa-shots
         if: always()
         run: |
-          mkdir -p qa/logs
+          mkdir -p qa/logs "qa/runs/$GITHUB_RUN_NUMBER"
           {
             echo "job status: ${{ job.status }}"
-            echo "emulator step outcome: ${{ steps.emu.outcome }}"
-            echo "--- adb devices"
-            adb devices 2>&1 || true
-            echo "--- boot_completed"
-            adb shell getprop sys.boot_completed 2>&1 || true
-            echo "--- files"
+            echo "emulator outcome: ${{ steps.emu.outcome }}"
             ls -la qa/shots qa/logs 2>&1 || true
           } > qa/logs/status.txt
-          mkdir -p "qa/runs/$GITHUB_RUN_NUMBER"
           cp -r qa/shots "qa/runs/$GITHUB_RUN_NUMBER/" 2>/dev/null || true
           cp -r qa/logs "qa/runs/$GITHUB_RUN_NUMBER/" 2>/dev/null || true
-          git fetch origin qa-shots || true
-          git checkout origin/qa-shots -- qa/runs 2>/dev/null || true
           git config user.name "Instinct QA"
           git config user.email "qa@users.noreply.github.com"
+          git fetch origin qa-shots || true
           git checkout -B qa-shots
+          git checkout origin/qa-shots -- qa/runs 2>/dev/null || true
           git add -A -f qa
           git commit -m "QA run $GITHUB_RUN_NUMBER" || echo "nothing to commit"
           git push -f origin qa-shots || echo "push failed"
