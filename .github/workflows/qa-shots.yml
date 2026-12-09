@@ -40,19 +40,44 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           /opt/gradle-8.7/bin/gradle --no-daemon assembleDebug 2>&1 | tee ../qa/build.log
 
-      - name: Run on emulator and capture screenshots
+      - name: Boot emulator and capture screenshots
         id: emu
         continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: default
-          arch: x86_64
-          ram-size: 2048M
-          emulator-boot-timeout: 900
-          disable-animations: true
-          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
-          script: mkdir -p qa/logs && bash qa/shots.sh 2>&1 | tee qa/logs/shots.log
+        run: |
+          set -x
+          mkdir -p qa/logs
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "SDK=$SDK" > qa/logs/emu-env.txt
+          ls "$SDK" >> qa/logs/emu-env.txt 2>&1
+          ls "$SDK/system-images" >> qa/logs/emu-env.txt 2>&1 || true
+          ls /dev/kvm >> qa/logs/emu-env.txt 2>&1 || true
+          SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          AVDM="$SDK/cmdline-tools/latest/bin/avdmanager"
+          IMG="system-images;android-33;aosp_atd;x86_64"
+          if ! ls "$SDK/system-images/android-33/aosp_atd/x86_64" >/dev/null 2>&1; then
+            yes | "$SDKM" --install "$IMG" >> qa/logs/sdkmanager.log 2>&1 || true
+          fi
+          if ! ls "$SDK/system-images/android-33/aosp_atd/x86_64" >/dev/null 2>&1; then
+            IMG="system-images;android-33;google_apis;x86_64"
+            yes | "$SDKM" --install "$IMG" >> qa/logs/sdkmanager.log 2>&1 || true
+          fi
+          echo "using $IMG" >> qa/logs/emu-env.txt
+          echo no | "$AVDM" create avd -n qa -k "$IMG" -d pixel_5 --force >> qa/logs/avd.log 2>&1 || true
+          nohup "$SDK/emulator/emulator" -avd qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > qa/logs/emulator.log 2>&1 &
+          adb start-server || true
+          for i in $(seq 1 60); do
+            adb devices | tail -n +2 >> qa/logs/boot.txt
+            adb wait-for-device shell true >/dev/null 2>&1 && break
+            sleep 5
+          done
+          for i in $(seq 1 90); do
+            b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            echo "try=$i boot=$b" >> qa/logs/boot.txt
+            if [ "$b" = "1" ]; then break; fi
+            sleep 5
+          done
+          adb devices
+          bash qa/shots.sh 2>&1 | tee qa/logs/shots.log
 
       - name: Publish screenshots to qa-shots branch
         if: always()

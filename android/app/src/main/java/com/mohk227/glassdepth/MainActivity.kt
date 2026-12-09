@@ -46,6 +46,7 @@ class MainActivity : Activity() {
     private var current = 0
     private var busy = false
     private var segmenter: SubjectSegmenter? = null
+    private val gallery = ArrayList<Pair<ImageView, WidgetShape>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +98,7 @@ class MainActivity : Activity() {
         bar.orientation = LinearLayout.HORIZONTAL
         bar.setPadding(0, dp(14), 0, dp(4))
         tabs = ArrayList()
-        listOf("الإعدادات", "الودجتس", "الخلفية").forEachIndexed { index, label ->
+        listOf("الخلفية", "الودجتس", "الإعدادات").forEachIndexed { index, label ->
             val tv = TextView(this)
             tv.text = label
             tv.gravity = Gravity.CENTER
@@ -118,6 +119,15 @@ class MainActivity : Activity() {
             content.getChildAt(i).visibility = if (i == index) View.VISIBLE else View.GONE
         }
         tabs.forEachIndexed { i, tv -> styleChip(tv, i == index) }
+        if (index == 1) refreshGallery()
+    }
+
+    private fun refreshGallery() {
+        gallery.forEach { (view, shape) ->
+            val bmpWidth = dp(260)
+            val bmpHeight = (bmpWidth / shape.ratio).toInt().coerceAtLeast(dp(90))
+            view.setImageBitmap(WidgetArt.render(shape, bmpWidth, bmpHeight, WidgetData.snapshot(this)))
+        }
     }
 
     // ---------- screens ----------
@@ -209,6 +219,7 @@ class MainActivity : Activity() {
         val bmpHeight = (bmpWidth / shape.ratio).toInt().coerceAtLeast(dp(90))
         img.setImageBitmap(WidgetArt.render(shape, bmpWidth, bmpHeight, WidgetData.snapshot(this)))
         img.scaleType = ImageView.ScaleType.FIT_CENTER
+        gallery.add(img to shape)
         cell.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(98)))
 
         val label = TextView(this)

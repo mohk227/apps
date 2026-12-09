@@ -295,11 +295,6 @@ object WidgetArt {
         val body = p(h * 0.115f, WHITE, false)
         val text = ctx.note.ifBlank { "اكتب ملاحظتك من شاشة الإعدادات" }
         val maxW = w - pad * 2f
-        var y = h * 0.34f
-        for (line in wrap(text, body, maxW, 4)) {
-            c.drawText(line, pad, y, body)
-            y += body.textSize * 1.5f
-        }
         val line = Paint(Paint.ANTI_ALIAS_FLAG)
         line.color = 0x14FFFFFF
         line.strokeWidth = max(1f, h * 0.006f)
@@ -307,6 +302,11 @@ object WidgetArt {
         while (ly < h - pad) {
             c.drawLine(pad, ly, w - pad, ly, line)
             ly += body.textSize * 1.5f
+        }
+        var y = h * 0.34f
+        for (lineText in wrap(text, body, maxW, 4)) {
+            c.drawText(lineText, pad, y, body)
+            y += body.textSize * 1.5f
         }
     }
 
