@@ -95,16 +95,24 @@ class HomeTest {
 
         // status bar
         val sb = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFEFF3FA.toInt(); textSize = 34f
+            color = 0xFFEFF3FA.toInt(); textSize = 32f
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         }
-        c.drawText("٥:٥٢", 54f, 96f, sb)
-        sb.textAlign = Paint.Align.RIGHT
-        c.drawText("٧٥٪", W - 54f, 96f, sb)
-        sb.textAlign = Paint.Align.LEFT
-        val pill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFEFF3FA.toInt() }
-        c.drawRoundRect(RectF(W - 210f, 74f, W - 110f, 100f), 12f, 12f, pill)
-        c.drawCircle(W - 160f, 87f, 16f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF101826.toInt() })
+        c.drawText("5:52", 54f, 92f, sb)
+        val bat = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFEFF3FA.toInt() }
+        bat.style = Paint.Style.STROKE; bat.strokeWidth = 4f
+        c.drawRoundRect(RectF(W - 96f, 66f, W - 58f, 96f), 6f, 6f, bat)
+        bat.style = Paint.Style.FILL
+        c.drawRect(W - 54f, 75f, W - 50f, 87f, bat)
+        c.drawRoundRect(RectF(W - 91f, 71f, W - 66f, 91f), 3f, 3f, bat)
+        // wifi
+        val wifi = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFEFF3FA.toInt(); style = Paint.Style.STROKE; strokeWidth = 4f
+        }
+        val cx = W - 140f
+        c.drawArc(RectF(cx - 26f, 62f, cx + 26f, 108f), 215f, 110f, false, wifi)
+        c.drawArc(RectF(cx - 15f, 72f, cx + 15f, 102f), 215f, 110f, false, wifi)
+        c.drawCircle(cx, 96f, 4f, wifi)
 
         // page dots
         val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x66FFFFFF }

@@ -33,7 +33,7 @@ class MainActivity : Activity() {
 
     private val accent = 0xFFE8B15C.toInt()
     private val fonts = listOf("sans-serif-condensed", "sans-serif", "sans-serif-thin", "serif", "monospace", "casual")
-    private val fontLabels = listOf("كوندنسد", "عادي", "رفيع", "سيريف", "مونو", "كاجوال")
+    private val fontLabels = listOf("مضغوط", "عادي", "رفيع", "كلاسيك", "أحادي", "حر")
     private val colors = intArrayOf(
         0xFFE8B15C.toInt(), 0xFFF2F5F9.toInt(), 0xFF3FC8E4.toInt(), 0xFF46D07B.toInt(), 0xFFFF4D8D.toInt(),
         0xFF9B6BFF.toInt(), 0xFFFF8A3D.toInt(), 0xFFE2564A.toInt(), 0xFF4A7DFF.toInt(), 0xFFC7F04A.toInt()
@@ -165,7 +165,7 @@ class MainActivity : Activity() {
             Prefs.setShowDate(this, b)
             onChanged()
         })
-        box.addView(check("تأثير البارالاكس", Prefs.parallax(this)) { b ->
+        box.addView(check("حركة العمق", Prefs.parallax(this)) { b ->
             Prefs.setParallax(this, b)
             onChanged()
         })
@@ -258,7 +258,7 @@ class MainActivity : Activity() {
         edit.setPadding(dp(12), dp(10), dp(12), dp(10))
         box.addView(edit)
 
-        box.addView(check("إظهار الثواني", Prefs.showSeconds(this)) { b ->
+        box.addView(check("إظهار الثواني على الساعة", Prefs.showSeconds(this)) { b ->
             Prefs.setShowSeconds(this, b)
             onChanged()
         })
@@ -275,7 +275,7 @@ class MainActivity : Activity() {
         }, saveLp)
         val resetLp = LinearLayout.LayoutParams(0, dp(50), 1f)
         resetLp.setMargins(dp(5), dp(14), 0, 0)
-        actions.addView(button("استرجاع", false) { resetAll() }, resetLp)
+        actions.addView(button("رجّع الافتراضي", false) { resetAll() }, resetLp)
         box.addView(actions)
 
         box.addView(muted("الألوان والشفافية بيتطبّقوا فوراً على الودجتس والخلفية."))
@@ -525,7 +525,7 @@ class MainActivity : Activity() {
         cb.text = text
         cb.isChecked = value
         cb.setTextColor(0xFFC9D3E0.toInt())
-        cb.textSize = 13.5f
+        cb.textSize = 15f
         cb.buttonTintList = ColorStateList.valueOf(accent)
         cb.setPadding(0, dp(6), 0, dp(6))
         cb.setOnCheckedChangeListener { _, checked -> onChange(checked) }

@@ -152,7 +152,7 @@ object WidgetArt {
     private fun battery(c: Canvas, w: Float, h: Float, ctx: WidgetCtx, pad: Float) {
         val pct = ctx.battery.coerceIn(-1, 100)
         val label = p(h * 0.13f, MUTED, false)
-        c.drawText("المستوى", pad, h * 0.32f, label)
+        c.drawText("البطارية", pad, h * 0.32f, label)
         val big = p(h * 0.36f, WHITE, true, "sans-serif-condensed")
         c.drawText(if (pct < 0) "--%" else "$pct%", pad, h * 0.76f, big)
 
