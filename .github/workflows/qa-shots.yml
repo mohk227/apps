@@ -41,21 +41,36 @@ jobs:
           /opt/gradle-8.7/bin/gradle --no-daemon assembleDebug 2>&1 | tee ../qa/build.log
 
       - name: Run on emulator and capture screenshots
+        id: emu
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
-          target: google_apis
+          target: default
           arch: x86_64
+          ram-size: 2048M
+          emulator-boot-timeout: 900
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
           script: mkdir -p qa/logs && bash qa/shots.sh 2>&1 | tee qa/logs/shots.log
 
       - name: Publish screenshots to qa-shots branch
         if: always()
         run: |
+          mkdir -p qa/logs
+          {
+            echo "job status: ${{ job.status }}"
+            echo "emulator step outcome: ${{ steps.emu.outcome }}"
+            echo "--- adb devices"
+            adb devices 2>&1 || true
+            echo "--- boot_completed"
+            adb shell getprop sys.boot_completed 2>&1 || true
+            echo "--- files"
+            ls -la qa/shots qa/logs 2>&1 || true
+          } > qa/logs/status.txt
           git config user.name "Instinct QA"
           git config user.email "qa@users.noreply.github.com"
           git checkout -B qa-shots
-          git add -f qa/shots qa/logs qa/build.log || true
-          git commit -m "QA screenshots run $GITHUB_RUN_NUMBER" || echo "nothing to commit"
+          git add -A -f qa
+          git commit -m "QA run $GITHUB_RUN_NUMBER" || echo "nothing to commit"
           git push -f origin qa-shots || echo "push failed"

@@ -12,6 +12,8 @@ shot() {
   echo "shot $1"
 }
 
+adb start-server || true
+adb devices
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
 adb install -r "$APK" || adb install "$APK"
