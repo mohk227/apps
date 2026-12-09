@@ -1,11 +1,7 @@
 name: QA screenshots
 
+# مفيش تشغيل تلقائي: الإيموليتور على CI مش بيقلع، والاختبار الحقيقي على جهاز المستخدم.
 on:
-  push:
-    paths:
-      - 'android/**'
-      - 'qa/**'
-      - '.github/workflows/qa-shots.yml'
   workflow_dispatch:
 
 permissions:
