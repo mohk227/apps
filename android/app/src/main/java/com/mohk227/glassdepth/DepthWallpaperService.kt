@@ -54,16 +54,42 @@ class DepthWallpaperService : WallpaperService() {
         private var shadePaint: Paint? = null
         private val particles = ArrayList<Particle>()
 
+        private var forceDraw = true
+        private var lastSecond = -1L
+        private var lastTilt = 99f
+        private var lastPage = -1f
+
         private val frame = object : Runnable {
             override fun run() {
-                drawFrame()
+                if (needsFrame()) drawFrame()
                 handler.removeCallbacks(this)
                 if (visible) handler.postDelayed(this, FRAME_MS)
             }
         }
 
+        /** Draws only when something moved: the clock ticked, the phone tilted, the page scrolled. */
+        private fun needsFrame(): Boolean {
+            if (forceDraw) {
+                forceDraw = false
+                lastSecond = System.currentTimeMillis() / 1000L
+                lastTilt = tilt
+                lastPage = pageOffset
+                return true
+            }
+            if (particles.isNotEmpty()) return true
+            val second = System.currentTimeMillis() / 1000L
+            val moved = kotlin.math.abs(tilt - lastTilt) > 0.004f ||
+                kotlin.math.abs(pageOffset - lastPage) > 0.002f
+            if (!moved && second == lastSecond) return false
+            lastSecond = second
+            lastTilt = tilt
+            lastPage = pageOffset
+            return true
+        }
+
         override fun onSurfaceCreated(holder: SurfaceHolder) {
             super.onSurfaceCreated(holder)
+            forceDraw = true
             reload()
         }
 
@@ -72,6 +98,7 @@ class DepthWallpaperService : WallpaperService() {
             width = w
             height = h
             shadePaint = null
+            forceDraw = true
             rebuildParticles()
         }
 
@@ -79,6 +106,7 @@ class DepthWallpaperService : WallpaperService() {
             this.visible = visible
             handler.removeCallbacks(frame)
             if (visible) {
+                forceDraw = true
                 reload()
                 startSensor()
                 handler.post(frame)
