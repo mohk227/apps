@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,19 +18,32 @@ android {
         versionName = "1.0"
     }
 
+    // Signing key lives OUTSIDE the repo (never committed). Point
+    // GLASSDEPTH_KEYSTORE_DIR at the folder holding glassdepth.jks and
+    // keystore.properties (storePassword / keyPassword / keyAlias).
+    val keyDir = file(System.getenv("GLASSDEPTH_KEYSTORE_DIR") ?: "${rootProject.projectDir}/../.keys")
+    val keystoreFile = File(keyDir, "glassdepth.jks")
+    val keyPropsFile = File(keyDir, "keystore.properties")
+    val keyProps = Properties()
+    if (keyPropsFile.exists()) keyPropsFile.inputStream().use { keyProps.load(it) }
+
     signingConfigs {
         create("release") {
-            storeFile = file("../keystore/glassdepth.jks")
-            storePassword = "glassdepth"
-            keyAlias = "glassdepth"
-            keyPassword = "glassdepth"
+            if (keystoreFile.exists()) {
+                storeFile = keystoreFile
+                storePassword = keyProps.getProperty("storePassword", "")
+                keyAlias = keyProps.getProperty("keyAlias", "glassdepth")
+                keyPassword = keyProps.getProperty("keyPassword", "")
+            }
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            if (keystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

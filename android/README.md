@@ -11,10 +11,11 @@
 ```
 cd android
 echo "sdk.dir=$ANDROID_HOME" > local.properties
-gradle assembleRelease
+GLASSDEPTH_KEYSTORE_DIR=/path/to/private/keys gradle assembleRelease
 ```
 
 الـAPK بيطلع في `android/app/build/outputs/apk/release/app-release.apk`.
 
 - JDK 17، AGP 8.5.2، Gradle 8.7، compileSdk 34، minSdk 24.
-- الـkeystore في `android/keystore/glassdepth.jks` (alias/pass: glassdepth) — نفس المفتاح لازم يتستخدم في أي تحديث، وإلا لازم تتشال النسخة القديمة الأول.
+- مفتاح التوقيع **مش في الريبو** على قصد. لازم يكون في فولدر بره الريبو فيه `glassdepth.jks` و`keystore.properties` (storePassword / keyPassword / keyAlias)، وتشاور عليه بـ`GLASSDEPTH_KEYSTORE_DIR`. من غيره البناء بيطلع APK غير موقّع (للاختبار بس).
+- نفس المفتاح لازم يتستخدم في أي تحديث، وإلا التحديث مش هيتثبت فوق النسخة القديمة.
