@@ -7,7 +7,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Build
+import android.view.KeyEvent
 import android.provider.Settings
 import android.view.View
 import android.widget.RemoteViews
@@ -40,6 +42,9 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
                 val manager = AppWidgetManager.getInstance(context)
                 manager.getAppWidgetIds(ComponentName(context, javaClass)).forEach { renderOne(context, manager, it) }
             }
+            ACTION_MEDIA_PREV -> sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            ACTION_MEDIA_PLAY -> sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+            ACTION_MEDIA_NEXT -> sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_NEXT)
         }
     }
 
@@ -64,6 +69,14 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         } else {
             views.setViewVisibility(R.id.widget_hotspots, View.GONE)
         }
+        if (shape == WidgetShape.MUSIC) {
+            views.setViewVisibility(R.id.music_hotspots, View.VISIBLE)
+            views.setOnClickPendingIntent(R.id.widget_prev, mediaPending(context, ACTION_MEDIA_PREV, 1))
+            views.setOnClickPendingIntent(R.id.widget_play, mediaPending(context, ACTION_MEDIA_PLAY, 2))
+            views.setOnClickPendingIntent(R.id.widget_next, mediaPending(context, ACTION_MEDIA_NEXT, 3))
+        } else {
+            views.setViewVisibility(R.id.music_hotspots, View.GONE)
+        }
         manager.updateAppWidget(id, views)
     }
 
@@ -84,6 +97,25 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return PendingIntent.getActivity(
             context, 500 + action.hashCode().and(0xFFFF), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /** بتبعت أمر تشغيل/إيقاف للمشغل الشغال من غير أي صلاحية. */
+    private fun sendMediaKey(context: Context, keyCode: Int) {
+        try {
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        } catch (t: Throwable) {
+            // مفيش مشغل شغال.
+        }
+    }
+
+    private fun mediaPending(context: Context, action: String, slot: Int): PendingIntent {
+        val intent = Intent(context, javaClass).setAction(action)
+        return PendingIntent.getBroadcast(
+            context, 600 + shape.ordinal * 10 + slot, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
@@ -120,6 +152,9 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         const val ACTION_TICK = "com.mohk227.glassdepth.TICK"
         const val ACTION_REFRESH = "com.mohk227.glassdepth.REFRESH"
         const val ACTION_TORCH = "com.mohk227.glassdepth.TORCH"
+        const val ACTION_MEDIA_PREV = "com.mohk227.glassdepth.MEDIA_PREV"
+        const val ACTION_MEDIA_PLAY = "com.mohk227.glassdepth.MEDIA_PLAY"
+        const val ACTION_MEDIA_NEXT = "com.mohk227.glassdepth.MEDIA_NEXT"
     }
 }
 

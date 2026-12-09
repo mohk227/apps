@@ -1,6 +1,9 @@
 package com.mohk227.glassdepth
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -13,6 +16,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.service.wallpaper.WallpaperService
@@ -49,6 +53,44 @@ class DepthWallpaperService : WallpaperService() {
         private var height = 0
 
         private var sensors: SensorManager? = null
+        private var fontFamily = "sans-serif"
+        private var numberStyle = BigClock.STYLE_SPLIT
+        private var clockPos = BigClock.POS_TOP
+        private var sizeFactor = 1f
+        private var showDateFlag = true
+        private var receiverOn = false
+
+        private val settingsReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                reload()
+                forceDraw = true
+            }
+        }
+
+        private fun registerSettings() {
+            if (receiverOn) return
+            try {
+                val filter = IntentFilter(Prefs.ACTION_CHANGED)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    this@DepthWallpaperService.registerReceiver(settingsReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    this@DepthWallpaperService.registerReceiver(settingsReceiver, filter)
+                }
+                receiverOn = true
+            } catch (t: Throwable) {
+                receiverOn = false
+            }
+        }
+
+        private fun unregisterSettings() {
+            if (!receiverOn) return
+            try {
+                this@DepthWallpaperService.unregisterReceiver(settingsReceiver)
+            } catch (t: Throwable) {
+                // ignore
+            }
+            receiverOn = false
+        }
 
         private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
         private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -66,7 +108,8 @@ class DepthWallpaperService : WallpaperService() {
             override fun run() {
                 if (needsFrame()) drawFrame()
                 handler.removeCallbacks(this)
-                if (visible) handler.postDelayed(this, FRAME_MS)
+                val delay = if (particles.isNotEmpty() || parallax) FRAME_MS else 200L
+                if (visible) handler.postDelayed(this, delay)
             }
         }
 
@@ -111,10 +154,12 @@ class DepthWallpaperService : WallpaperService() {
             if (visible) {
                 forceDraw = true
                 reload()
+                registerSettings()
                 startSensor()
                 handler.post(frame)
             } else {
                 stopSensor()
+                unregisterSettings()
             }
         }
 
@@ -139,6 +184,7 @@ class DepthWallpaperService : WallpaperService() {
         override fun onDestroy() {
             handler.removeCallbacks(frame)
             stopSensor()
+            unregisterSettings()
             super.onDestroy()
         }
 
@@ -186,6 +232,11 @@ class DepthWallpaperService : WallpaperService() {
             style = Prefs.effectiveStyle(context)
             tint = Prefs.tint(context)
             parallax = Prefs.parallax(context)
+            fontFamily = Prefs.font(context)
+            numberStyle = Prefs.numberStyle(context)
+            clockPos = Prefs.clockPos(context)
+            sizeFactor = Prefs.size(context)
+            showDateFlag = Prefs.showDate(context)
             rebuildParticles()
         }
 
@@ -324,11 +375,11 @@ class DepthWallpaperService : WallpaperService() {
                 height.toFloat(),
                 java.util.Calendar.getInstance(),
                 tint,
-                Prefs.font(this@DepthWallpaperService),
-                Prefs.numberStyle(this@DepthWallpaperService),
-                Prefs.clockPos(this@DepthWallpaperService),
-                Prefs.size(this@DepthWallpaperService),
-                Prefs.showDate(this@DepthWallpaperService)
+                fontFamily,
+                numberStyle,
+                clockPos,
+                sizeFactor,
+                showDateFlag
             )
         }
 

@@ -66,4 +66,7 @@
     <string name="hotspot_wifi">لوحة الواي فاي</string>
     <string name="hotspot_bt">إعدادات البلوتوث</string>
     <string name="hotspot_torch">الفانوس</string>
+    <string name="hotspot_prev">اللي قبل</string>
+    <string name="hotspot_play">تشغيل أو إيقاف</string>
+    <string name="hotspot_next">اللي بعده</string>
 </resources>

@@ -16,8 +16,26 @@ object ImageStore {
 
     fun hasImage(context: Context): Boolean = fgFile(context).exists() && bgFile(context).exists()
 
-    fun save(context: Context, fg: Bitmap, bg: Bitmap): Boolean {
+    private const val MAX_SIDE = 1600
+
+    private fun shrink(source: Bitmap, maxSide: Int): Bitmap {
+        val longest = maxOf(source.width, source.height)
+        if (longest <= maxSide) return source
+        val scale = maxSide.toFloat() / longest
+        val scaled = Bitmap.createScaledBitmap(
+            source,
+            (source.width * scale).toInt().coerceAtLeast(1),
+            (source.height * scale).toInt().coerceAtLeast(1),
+            true
+        )
+        if (scaled !== source) source.recycle()
+        return scaled
+    }
+
+    fun save(context: Context, fgIn: Bitmap, bgIn: Bitmap): Boolean {
         return try {
+            val fg = shrink(fgIn, MAX_SIDE)
+            val bg = shrink(bgIn, MAX_SIDE)
             FileOutputStream(fgFile(context)).use { fg.compress(Bitmap.CompressFormat.PNG, 100, it) }
             FileOutputStream(bgFile(context)).use { bg.compress(Bitmap.CompressFormat.JPEG, 92, it) }
             true

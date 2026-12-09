@@ -1,11 +1,23 @@
 package com.mohk227.glassdepth
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 
 object Prefs {
 
     private const val FILE = "glassdepth"
+
+    /** بيتبعت كل ما المستخدم يغيّر إعداد، عشان الخلفية الحية تحدّث نفسها وهي شغالة. */
+    const val ACTION_CHANGED = "com.mohk227.glassdepth.SETTINGS_CHANGED"
+
+    fun notifyChanged(context: Context) {
+        try {
+            context.applicationContext.sendBroadcast(Intent(ACTION_CHANGED).setPackage(context.packageName))
+        } catch (t: Throwable) {
+            // ignore
+        }
+    }
 
     const val EFFECT_NONE = 0
     const val EFFECT_RAIN = 1
@@ -113,6 +125,14 @@ object Prefs {
     fun weatherText(context: Context): String = sp(context).getString("wText", "") ?: ""
 
     fun weatherAt(context: Context): Long = sp(context).getLong("wAt", 0L)
+
+    fun weatherFailedAt(context: Context): Long = sp(context).getLong("wFail", 0L)
+
+    fun setWeatherFailedAt(context: Context, value: Long) {
+        sp(context).edit().putLong("wFail", value).apply()
+    }
+
+    fun weatherFailed(context: Context): Boolean = sp(context).getLong("wFail", 0L) > 0L
 
     fun setWeather(context: Context, temp: String, text: String) {
         sp(context).edit().putString("wTemp", temp).putString("wText", text).putLong("wAt", System.currentTimeMillis()).apply()

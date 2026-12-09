@@ -36,7 +36,9 @@ data class WidgetCtx(
     val city: String = "سوهاج",
     val note: String = "",
     val torchOn: Boolean = false,
-    val font: String = "sans-serif"
+    val font: String = "sans-serif",
+    val density: Float = 1f,
+    val weatherOffline: Boolean = false
 )
 
 /** Draws every widget shape, used both for the real widgets and for the in-app gallery. */
@@ -196,7 +198,8 @@ object WidgetArt {
         val temp = p(h * 0.42f, WHITE, true, "sans-serif-condensed")
         c.drawText(ctx.temp, pad, h * 0.54f, temp)
         val cond = p(h * 0.13f, ctx.tint, false)
-        c.drawText(ctx.condition.ifBlank { "بدون بيانات" }, pad, h * 0.76f, cond)
+        val line = ctx.condition.ifBlank { if (ctx.weatherOffline) "محتاج نت" else "بيتحدّث…" }
+        c.drawText(line, pad, h * 0.76f, cond)
         val city = p(h * 0.12f, MUTED, false)
         c.drawText(ctx.city, pad, h * 0.92f, city)
     }
@@ -254,47 +257,55 @@ object WidgetArt {
     }
 
     private fun music(c: Canvas, w: Float, h: Float, ctx: WidgetCtx, pad: Float) {
-        val art = min(h * 0.58f, w * 0.26f)
-        val artRect = RectF(pad, h / 2f - art / 2f, pad + art, h / 2f + art / 2f)
+        val d = ctx.density.coerceAtLeast(1f)
+        val band = 36f * d
+        val art = min(h * 0.40f, w * 0.24f)
+        val artRect = RectF(pad, pad, pad + art, pad + art)
         val grad = Paint(Paint.ANTI_ALIAS_FLAG)
         grad.color = 0x33FFFFFF
         c.drawRoundRect(artRect, art * 0.22f, art * 0.22f, grad)
         val note = p(art * 0.5f, ctx.tint, true, "sans-serif", Paint.Align.CENTER)
         c.drawText("♪", artRect.centerX(), artRect.centerY() + note.textSize * 0.36f, note)
 
-        val btnR = h * 0.13f
         val titleX = artRect.right + pad * 0.9f
-        val textWidth = (w - pad - btnR * 4.6f) - titleX
-        val title = p(h * 0.17f, WHITE, true)
-        val sub = p(h * 0.12f, MUTED, false)
-        fit(title, "لا شيء قيد التشغيل", textWidth)
-        fit(sub, "افتح مشغل الموسيقى", textWidth)
-        c.drawText("لا شيء قيد التشغيل", titleX, h * 0.44f, title)
-        c.drawText("افتح مشغل الموسيقى", titleX, h * 0.64f, sub)
+        val textWidth = w - pad - titleX
+        val title = p(h * 0.15f, WHITE, true)
+        val sub = p(h * 0.11f, MUTED, false)
+        fit(title, "تحكم المشغل", textWidth)
+        fit(sub, "شغّل أو وقف من هنا", textWidth)
+        c.drawText("تحكم المشغل", titleX, artRect.centerY() - h * 0.01f, title)
+        c.drawText("شغّل أو وقف من هنا", titleX, artRect.centerY() + h * 0.13f, sub)
 
-        val cy = h / 2f
-        var bx = w - pad - btnR
-        val btn = Paint(Paint.ANTI_ALIAS_FLAG)
-        btn.color = ctx.tint
-        c.drawCircle(bx, cy, btnR, btn)
-        val tri = Paint(Paint.ANTI_ALIAS_FLAG)
-        tri.color = 0xFF0B0E14.toInt()
-        val path = android.graphics.Path()
-        path.moveTo(bx - btnR * 0.30f, cy - btnR * 0.42f)
-        path.lineTo(bx + btnR * 0.42f, cy)
-        path.lineTo(bx - btnR * 0.30f, cy + btnR * 0.42f)
-        path.close()
-        c.drawPath(path, tri)
-        bx -= btnR * 2.6f
-        btn.color = 0x22FFFFFF
-        c.drawCircle(bx, cy, btnR * 0.86f, btn)
-        tri.color = 0xCCFFFFFF.toInt()
+        val cy = h - band
+        val r = min(20f * d, h * 0.16f)
+        val centers = floatArrayOf(w / 6f, w / 2f, w * 5f / 6f)
+        val circle = Paint(Paint.ANTI_ALIAS_FLAG)
+        for (i in 0 until 3) {
+            circle.color = if (i == 1) ctx.tint else 0x22FFFFFF
+            c.drawCircle(centers[i], cy, if (i == 1) r else r * 0.86f, circle)
+        }
+        val glyph = Paint(Paint.ANTI_ALIAS_FLAG)
+        glyph.color = if (true) 0xFF0B0E14.toInt() else 0xCCFFFFFF.toInt()
+        val play = android.graphics.Path()
+        play.moveTo(centers[1] - r * 0.30f, cy - r * 0.42f)
+        play.lineTo(centers[1] + r * 0.42f, cy)
+        play.lineTo(centers[1] - r * 0.30f, cy + r * 0.42f)
+        play.close()
+        c.drawPath(play, glyph)
+        glyph.color = 0xCCFFFFFF.toInt()
+        val pr = r * 0.86f
         val prev = android.graphics.Path()
-        prev.moveTo(bx + btnR * 0.30f, cy - btnR * 0.34f)
-        prev.lineTo(bx - btnR * 0.30f, cy)
-        prev.lineTo(bx + btnR * 0.30f, cy + btnR * 0.34f)
+        prev.moveTo(centers[0] + pr * 0.34f, cy - pr * 0.36f)
+        prev.lineTo(centers[0] - pr * 0.30f, cy)
+        prev.lineTo(centers[0] + pr * 0.34f, cy + pr * 0.36f)
         prev.close()
-        c.drawPath(prev, tri)
+        c.drawPath(prev, glyph)
+        val next = android.graphics.Path()
+        next.moveTo(centers[2] - pr * 0.34f, cy - pr * 0.36f)
+        next.lineTo(centers[2] + pr * 0.30f, cy)
+        next.lineTo(centers[2] - pr * 0.34f, cy + pr * 0.36f)
+        next.close()
+        c.drawPath(next, glyph)
     }
 
     private fun notes(c: Canvas, w: Float, h: Float, ctx: WidgetCtx, pad: Float) {

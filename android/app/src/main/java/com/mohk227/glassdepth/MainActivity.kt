@@ -270,6 +270,7 @@ class MainActivity : Activity() {
         actions.addView(button("حفظ", true) {
             Prefs.setNote(this, edit.text.toString())
             Widgets.refreshAll(this)
+            Prefs.notifyChanged(this)
             if (::preview.isInitialized) preview.refresh()
             toast("اتحفظ")
         }, saveLp)
@@ -287,6 +288,7 @@ class MainActivity : Activity() {
     private fun onChanged() {
         if (::preview.isInitialized) preview.refresh()
         Widgets.refreshAll(this)
+        Prefs.notifyChanged(this)
     }
 
     private fun saveAll() {
@@ -305,6 +307,7 @@ class MainActivity : Activity() {
         Prefs.setParallax(this, true)
         Prefs.setNote(this, "")
         Widgets.refreshAll(this)
+        Prefs.notifyChanged(this)
         recreate()
     }
 
@@ -354,7 +357,14 @@ class MainActivity : Activity() {
         busy = true
         setStatus("بقطع الشخص من الخلفية...")
         val input = InputImage.fromBitmap(bitmap, 0)
-        segmenter().process(input)
+        val client = try {
+            segmenter()
+        } catch (t: Throwable) {
+            busy = false
+            setStatus("خدمة القص مش متاحة على الجهاز ده. اتأكد إن خدمات جوجل بلاي محدّثة.")
+            return
+        }
+        client.process(input)
             .addOnSuccessListener { result ->
                 val fg = result.foregroundBitmap
                 if (fg == null) {
@@ -365,15 +375,21 @@ class MainActivity : Activity() {
                     busy = false
                     if (saved) {
                         setStatus("الخلفية جاهزة")
+                        Prefs.notifyChanged(this)
                         if (::preview.isInitialized) preview.refresh()
                     } else {
                         setStatus("مش قادر أحفظ الصورة")
                     }
                 }
             }
-            .addOnFailureListener {
+            .addOnFailureListener { error ->
                 busy = false
-                setStatus("القص فشل، جرّب صورة تانية")
+                val text = error.message.orEmpty()
+                val downloading = text.contains("download", true) || text.contains("MlKit", true)
+                setStatus(
+                    if (downloading) "الموديل لسه بينزّل، استنى شوية وجرّب تاني"
+                    else "القص ما نجحش. جرّب صورة تانية أوضح."
+                )
             }
     }
 

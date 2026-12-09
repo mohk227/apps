@@ -16,6 +16,7 @@ object WidgetData {
     private const val LON = 31.6948
     private const val CITY = "سوهاج"
     private const val FRESH_MS = 30 * 60 * 1000L
+    private const val RETRY_MS = 10 * 60 * 1000L
 
     fun battery(context: Context): Int {
         return try {
@@ -36,27 +37,41 @@ object WidgetData {
         city = CITY,
         note = Prefs.note(context),
         torchOn = Prefs.torch(context),
-        font = Prefs.font(context)
+        font = Prefs.font(context),
+        density = context.resources.displayMetrics.density,
+        weatherOffline = Prefs.weatherFailed(context) && Prefs.weatherAt(context) == 0L
     )
 
     fun refreshWeather(context: Context) {
-        if (System.currentTimeMillis() - Prefs.weatherAt(context) < FRESH_MS) return
+        val now = System.currentTimeMillis()
+        if (now - Prefs.weatherAt(context) < FRESH_MS) return
+        if (now - Prefs.weatherFailedAt(context) < RETRY_MS) return
         val app = context.applicationContext
         Thread {
+            var conn: HttpURLConnection? = null
             try {
                 val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$LAT&longitude=$LON&current=temperature_2m,weather_code")
-                val conn = url.openConnection() as HttpURLConnection
+                conn = url.openConnection() as HttpURLConnection
                 conn.connectTimeout = 8000
                 conn.readTimeout = 8000
                 conn.requestMethod = "GET"
+                if (conn.responseCode != 200) throw IllegalStateException("http " + conn.responseCode)
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
-                conn.disconnect()
                 val current = JSONObject(body).getJSONObject("current")
                 val temp = Math.round(current.getDouble("temperature_2m")).toString() + "°"
                 Prefs.setWeather(app, temp, condition(current.getInt("weather_code")))
+                Prefs.setWeatherFailedAt(app, 0L)
                 Widgets.refreshAll(app)
             } catch (t: Throwable) {
-                // بدون شبكة: الودجت بيفضل يعرض آخر قراءة محفوظة.
+                // بدون نت أو الطلب فشل: منسجّلش وقت محاولة عشان منضربش الطلب كل دقيقة.
+                Prefs.setWeatherFailedAt(app, System.currentTimeMillis())
+                Widgets.refreshAll(app)
+            } finally {
+                try {
+                    conn?.disconnect()
+                } catch (t: Throwable) {
+                    // ignore
+                }
             }
         }.start()
     }
@@ -77,6 +92,7 @@ object WidgetData {
 
     fun toggleTorch(context: Context): Boolean {
         val want = !Prefs.torch(context)
+        var ok = false
         try {
             val cm = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
             val id = cm.cameraIdList.firstOrNull { cameraId ->
@@ -84,11 +100,12 @@ object WidgetData {
             }
             if (id != null) {
                 cm.setTorchMode(id, want)
-                Prefs.setTorch(context, want)
+                ok = true
             }
         } catch (t: Throwable) {
             // مفيش فلاش متاح أو الكاميرا مشغولة.
         }
-        return Prefs.torch(context)
+        Prefs.setTorch(context, if (ok) want else false)
+        return ok && want
     }
 }
