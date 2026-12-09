@@ -10,10 +10,37 @@
         android:contentDescription="@string/app_name"
         android:scaleType="fitXY" />
 
-    <View
-        android:id="@+id/widget_torch"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:layout_gravity="bottom|end"
-        android:background="@android:color/transparent" />
+    <LinearLayout
+        android:id="@+id/widget_hotspots"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginTop="26dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/widget_wifi"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/hotspot_wifi" />
+
+        <View
+            android:id="@+id/widget_bt"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/hotspot_bt" />
+
+        <View
+            android:id="@+id/widget_torch"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/hotspot_torch" />
+    </LinearLayout>
 </FrameLayout>

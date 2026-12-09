@@ -8,6 +8,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.provider.Settings
+import android.view.View
 import android.widget.RemoteViews
 
 /** Shared base for every widget shape: renders the shape into a bitmap and keeps it ticking. */
@@ -55,7 +57,12 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         views.setImageViewBitmap(R.id.widget_image, WidgetArt.render(shape, w, h, WidgetData.snapshot(context)))
         views.setOnClickPendingIntent(R.id.widget_image, openApp(context))
         if (shape == WidgetShape.QUICK) {
+            views.setViewVisibility(R.id.widget_hotspots, View.VISIBLE)
+            views.setOnClickPendingIntent(R.id.widget_wifi, settingsPending(context, wifiAction()))
+            views.setOnClickPendingIntent(R.id.widget_bt, settingsPending(context, Settings.ACTION_BLUETOOTH_SETTINGS))
             views.setOnClickPendingIntent(R.id.widget_torch, torchPending(context))
+        } else {
+            views.setViewVisibility(R.id.widget_hotspots, View.GONE)
         }
         manager.updateAppWidget(id, views)
     }
@@ -65,6 +72,18 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         return PendingIntent.getActivity(
             context, 100 + shape.ordinal, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun wifiAction(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Settings.Panel.ACTION_WIFI
+        else Settings.ACTION_WIFI_SETTINGS
+
+    private fun settingsPending(context: Context, action: String): PendingIntent {
+        val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(
+            context, 500 + action.hashCode().and(0xFFFF), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }

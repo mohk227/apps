@@ -63,4 +63,7 @@
     <string name="w_quick">اختصارات سريعة</string>
     <string name="w_quote">اقتباس</string>
     <string name="w_date">التاريخ</string>
+    <string name="hotspot_wifi">لوحة الواي فاي</string>
+    <string name="hotspot_bt">إعدادات البلوتوث</string>
+    <string name="hotspot_torch">الفانوس</string>
 </resources>
