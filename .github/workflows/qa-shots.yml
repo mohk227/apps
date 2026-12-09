@@ -1,0 +1,54 @@
+name: QA screenshots
+
+on:
+  push:
+    paths:
+      - 'android/**'
+      - 'qa/**'
+      - '.github/workflows/qa-shots.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Get Gradle
+        run: |
+          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle.zip -d /opt
+
+      - name: Build debug APK
+        run: |
+          cd android
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          /opt/gradle-8.7/bin/gradle --no-daemon assembleDebug
+
+      - name: Run on emulator and capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash qa/shots.sh
+
+      - name: Publish screenshots to qa-shots branch
+        if: always()
+        run: |
+          git config user.name "Instinct QA"
+          git config user.email "qa@users.noreply.github.com"
+          git checkout -B qa-shots
+          git add -f qa/shots qa/logs || true
+          git commit -m "QA screenshots run $GITHUB_RUN_NUMBER" || echo "nothing to commit"
+          git push -f origin qa-shots || echo "push failed"
