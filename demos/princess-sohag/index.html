@@ -102,6 +102,7 @@
   }
   .hero .tag-sub span{opacity:.5;padding:0 6px}
   .hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .hero .cta > *{min-width:min(300px,84vw)}
   .rule{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:26px auto 0}
 
   .btn{
@@ -121,7 +122,21 @@
     background:rgba(255,255,255,.03);
     border-color:var(--line);color:var(--text);
   }
-  .btn-wa{background:var(--wa);color:#04220f;box-shadow:0 10px 26px rgba(37,211,102,.22)}
+  .btn-locked{
+    background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.13);
+    color:#9b948a;cursor:not-allowed;font-weight:600;font-size:14px;
+  }
+  .btn-locked svg{opacity:.65}
+  .preview{
+    margin-top:14px;background:#0d0d14;border:1px dashed var(--gold-dim);
+    border-radius:14px;padding:15px;
+  }
+  .preview h4{margin:0 0 9px;font-size:13px;color:var(--gold-2);font-weight:700}
+  .preview pre{
+    margin:0;white-space:pre-wrap;word-break:break-word;
+    font-family:inherit;font-size:14.5px;color:#e7e1d6;line-height:1.95;
+  }
+  .preview .to{margin-top:11px;font-size:12.5px;color:var(--muted);border-top:1px solid rgba(255,255,255,.07);padding-top:9px}
   .btn svg{width:19px;height:19px;flex:none}
 
   /* ---------- عناوين الأقسام ---------- */
@@ -248,13 +263,17 @@
   /* ---------- شريط سفلي للجوال ---------- */
   .bar{
     position:fixed;inset:auto 0 0 0;z-index:55;
-    display:grid;grid-template-columns:1fr 1fr;gap:9px;
-    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    display:flex;justify-content:center;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
     background:rgba(8,8,12,.93);
     border-top:1px solid var(--line);
     backdrop-filter:blur(10px);
   }
-  .bar .btn{min-height:48px;font-size:15px}
+  .bar-note{
+    display:flex;align-items:center;gap:9px;justify-content:center;
+    font-size:12.5px;color:#b7ae9f;text-align:center;line-height:1.5;
+  }
+  .bar-note svg{width:16px;height:16px;color:var(--gold);flex:none}
   @media(min-width:760px){.bar{display:none}body{padding-bottom:0}}
 
   @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -274,14 +293,8 @@
     <p class="tag">فساتين زفاف وسواريه في قلب سوهاج</p>
     <p class="tag-sub">موديلات <span>·</span> تفصيل <span>·</span> تأجير</p>
     <div class="cta">
-      <a class="btn btn-wa" href="https://wa.me/201202820945" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a12 12 0 0 1-4-2.4 11 11 0 0 1-2.3-3.1c-.3-.6-.4-1.3-.1-1.9.2-.4.6-.8.9-1 .2-.2.5-.2.7-.1.2 0 .4.1.6.5l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.2-.3.3-.1.6.5.8 1.1 1.4 1.9 1.9.3.2.5.2.7 0l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .2 0 .6-.2 1Z"/></svg>
-        واتساب
-      </a>
-      <a class="btn btn-ghost" href="tel:+201281112302">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5c0-.6.4-1 1-1h2.3c.5 0 .9.3 1 .8l.8 3c.1.4-.1.8-.4 1L7.4 10a11 11 0 0 0 6.6 6.6l1.2-1.3c.2-.3.6-.5 1-.4l3 .8c.5.1.8.5.8 1V19c0 .6-.4 1-1 1h-1A15 15 0 0 1 4 6V5Z"/></svg>
-        اتصل بنا
-      </a>
+      <a class="btn btn-gold" href="#book">جرّب نموذج الحجز</a>
+      <span class="btn btn-locked" aria-disabled="true">واتساب — يفعّل بعد الموافقة</span>
     </div>
     <div class="rule"></div>
   </div>
@@ -336,6 +349,7 @@
     <div class="eyebrow">Services</div>
     <h2>بنقدّم إيه</h2>
     <p class="sub">كل حاجة العروسة محتاجاها في مكان واحد.</p>
+    <p class="note-inline">التوصيف ده <b>محتوى تجريبي</b> اتعمل من معلومات عامة عن المحل — لسه محتاج تأكيد من المحل قبل النشر.</p>
 
     <div class="cards">
       <div class="card">
@@ -370,7 +384,7 @@
   <div class="wrap">
     <div class="eyebrow">Booking</div>
     <h2>احجزي أو استفسري</h2>
-    <p class="sub">املا الخانات، والرسالة هتفتح على واتساب جاهزة للإرسال على 01202820945.</p>
+    <p class="sub">املا الخانات وشوف شكل الرسالة اللي هتتبعت للمحل. <b>ده نموذج معاينة — مفيش إرسال من الصفحة دي.</b></p>
 
     <form id="enq" novalidate>
       <div class="field">
@@ -396,11 +410,13 @@
         <label for="note">ملاحظة <span class="hint">(اختياري)</span></label>
         <textarea id="note" name="note" placeholder="مثال: محتاجة ميعاد تجربة يوم حد، أو مقاس معين"></textarea>
       </div>
-      <button class="btn btn-wa" type="submit" style="width:100%">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a12 12 0 0 1-4-2.4 11 11 0 0 1-2.3-3.1c-.3-.6-.4-1.3-.1-1.9.2-.4.6-.8.9-1 .2-.2.5-.2.7-.1.2 0 .4.1.6.5l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.2-.3.3-.1.6.5.8 1.1 1.4 1.9 1.9.3.2.5.2.7 0l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .2 0 .6-.2 1Z"/></svg>
-        ابعت الطلب على واتساب
-      </button>
-      <p class="hint" id="sent" hidden>تمام — لو واتساب مفتحش، ابعتلنا على 01202820945.</p>
+      <button class="btn btn-gold" type="submit" style="width:100%">اعرض الرسالة</button>
+      <p class="hint">الإرسال على واتساب المحل بيتفعّل بعد ما المحل يوافق على الموقع. دلوقتي الصفحة بتعرض الرسالة بس.</p>
+      <div class="preview" id="preview" hidden>
+        <h4>معاينة الرسالة</h4>
+        <pre id="preview-body"></pre>
+        <div class="to">الرسالة دي هتتبعت لواتساب المحل (01202820945) بعد الموافقة.</div>
+      </div>
     </form>
   </div>
 </section>
@@ -414,7 +430,7 @@
       <div class="panel">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>المواعيد</h3>
         <div class="row"><span>يوميًا</span><span>12:00 ظهرًا — 10:00 مساءً</span></div>
-        <p class="hint" style="margin-top:10px">المواعيد دي <b>مبدئية للعرض</b> — تتأكد من المحل قبل النشر النهائي.</p>
+        <p class="hint" style="margin-top:10px"><b>بيانات تجريبية للعرض</b> — المواعيد الحقيقية تتأكد من المحل، مش بيانات رسمية.</p>
       </div>
 
       <div class="panel">
@@ -433,11 +449,11 @@
 
       <div class="panel">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5c0-.6.4-1 1-1h2.3c.5 0 .9.3 1 .8l.8 3c.1.4-.1.8-.4 1L7.4 10a11 11 0 0 0 6.6 6.6l1.2-1.3c.2-.3.6-.5 1-.4l3 .8c.5.1.8.5.8 1V19c0 .6-.4 1-1 1h-1A15 15 0 0 1 4 6V5Z"/></svg>كلمينا</h3>
-        <div class="row"><span>واتساب</span><span><a href="https://wa.me/201202820945" rel="noopener">01202820945</a></span></div>
-        <div class="row"><span>تليفون</span><span><a href="tel:+201281112302">01281112302</a></span></div>
+        <div class="row"><span>واتساب</span><span>01202820945</span></div>
+        <div class="row"><span>تليفون</span><span>01281112302</span></div>
         <div class="cta-row">
-          <a class="btn btn-wa" href="https://wa.me/201202820945" rel="noopener">واتساب</a>
-          <a class="btn btn-gold" href="tel:+201281112302">اتصال</a>
+          <span class="btn btn-locked" aria-disabled="true">واتساب — يفعّل بعد الموافقة</span>
+          <span class="btn btn-locked" aria-disabled="true">اتصال — يفعّل بعد الموافقة</span>
         </div>
       </div>
     </div>
@@ -449,7 +465,7 @@
 <footer>
   <div class="wrap">
     <div class="footer-notice">
-      <b>تنبيه:</b> الصفحة دي <b>نموذج تصميم غير رسمي</b> من إعداد <b>محمد حافظ</b>، وليست الموقع الرسمي لمحل Princess Sohag، ولا يوجد أي ارتباط بينها وبين المحل. الصور والمواعيد للعرض فقط.
+      <b>تنبيه:</b> الصفحة دي <b>نموذج تصميم غير رسمي</b> من إعداد <b>محمد حافظ</b>، وليست الموقع الرسمي لمحل Princess Sohag، ولا يوجد أي ارتباط بينها وبين المحل. الصور والتوصيف والمواعيد محتوى تجريبي للعرض، وأزرار الواتساب والاتصال بتتفعّل بعد موافقة المحل.
     </div>
     <p class="credit">تصميم: <a href="https://mohk227.github.io/apps/" target="_blank" rel="noopener">محمد حافظ</a></p>
     <p class="fineprint">© 2026 — نموذج عرض (Demo)</p>
@@ -457,21 +473,17 @@
 </footer>
 
 <div class="bar">
-  <a class="btn btn-gold" href="tel:+201281112302">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5c0-.6.4-1 1-1h2.3c.5 0 .9.3 1 .8l.8 3c.1.4-.1.8-.4 1L7.4 10a11 11 0 0 0 6.6 6.6l1.2-1.3c.2-.3.6-.5 1-.4l3 .8c.5.1.8.5.8 1V19c0 .6-.4 1-1 1h-1A15 15 0 0 1 4 6V5Z"/></svg>
-    اتصال
-  </a>
-  <a class="btn btn-wa" href="https://wa.me/201202820945">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a12 12 0 0 1-4-2.4 11 11 0 0 1-2.3-3.1c-.3-.6-.4-1.3-.1-1.9.2-.4.6-.8.9-1 .2-.2.5-.2.7-.1.2 0 .4.1.6.5l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.2-.3.3-.1.6.5.8 1.1 1.4 1.9 1.9.3.2.5.2.7 0l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .2 0 .6-.2 1Z"/></svg>
-    واتساب
-  </a>
+  <span class="bar-note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    أزرار الواتساب والاتصال بتتفعّل بعد موافقة المحل — الصفحة دي نموذج معاينة.
+  </span>
 </div>
 
 <script>
 (function(){
   var form = document.getElementById('enq');
-  var sent = document.getElementById('sent');
-  var WA = '201202820945';
+  var box = document.getElementById('preview');
+  var body = document.getElementById('preview-body');
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var name = document.getElementById('name').value.trim();
@@ -479,16 +491,15 @@
     var type = document.getElementById('type').value;
     var dateRaw = document.getElementById('date').value;
     var note = document.getElementById('note').value.trim();
-    var msg = 'مرحبًا Princess Sohag 👋\nأنا ' + name + '\nمهتم/ة بـ: ' + type;
+    var msg = 'مرحبًا Princess Sohag\nأنا ' + name + '\nمهتم/ة بـ: ' + type;
     if(dateRaw){
       var p = dateRaw.split('-');
       if(p.length === 3){ msg += '\nتاريخ المناسبة: ' + p[2] + '/' + p[1] + '/' + p[0]; }
     }
     if(note){ msg += '\nملاحظة: ' + note; }
-    var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
-    sent.hidden = false;
-    var w = window.open(url, '_blank');
-    if(!w){ window.location.href = url; }
+    body.textContent = msg;
+    box.hidden = false;
+    box.scrollIntoView({behavior:'smooth', block:'center'});
   });
 })();
 </script>
